@@ -21,16 +21,48 @@ export default function App() {
     ).slice(0, 5);
   }, [busqueda]);
 
-  const renderMueble = (muebleNum) => (
+  // LÓGICA DE CONVERSIÓN DINÁMICA
+  // Convertimos los datos guardados al comportamiento visual que pides
+  const datosVisuales = useMemo(() => {
+    if (!resultado) return null;
+
+    let muebleVisual = resultado.mueble; // Por defecto el original
+    let filaVisual = resultado.fila;
+    let columnaVisual = resultado.columna;
+
+    // Si la fila original es mayor a 3, pasa al mueble de la IZQUIERDA (1)
+    // y se reinicia la cuenta de la fila (Fila 4 -> Fila 1 del izquierdo, etc.)
+    if (resultado.fila > 3) {
+      muebleVisual = 1; // Izquierda
+      filaVisual = resultado.fila - 3; // Ajusta fila (4->1, 5->2, 6->3)
+    } else {
+      // Si está entre las filas 1 y 3, por defecto indicas que va a la DERECHA (2)
+      muebleVisual = 2; // Derecha
+    }
+
+    return {
+      mueble: muebleVisual,
+      fila: filaVisual,
+      columna: columnaVisual
+    };
+  }, [resultado]);
+
+  const renderMueble = (muebleId) => (
     <div className="flex-1 bg-slate-300 border-4 border-slate-400 rounded-lg p-1 shadow-inner">
       <p className="text-[9px] font-bold text-slate-600 text-center uppercase mb-1">
-        {muebleNum === 1 ? 'IZQUIERDA' : 'DERECHA'}
+        {muebleId === 1 ? 'IZQUIERDA' : 'DERECHA'}
       </p>
       <div className="grid grid-cols-9 gap-[2px]">
         {[...Array(27)].map((_, i) => {
           const f = Math.floor(i / 9) + 1;
           const c = (i % 9) + 1;
-          const esActivo = resultado?.mueble === muebleNum && resultado?.fila === f && resultado?.columna === c;
+          
+          // Comparamos contra el cálculo visual procesado, no el crudo del resultado
+          const esActivo = 
+            datosVisuales?.mueble === muebleId && 
+            datosVisuales?.fila === f && 
+            datosVisuales?.columna === c;
+
           return (
             <div key={i} className={`h-10 w-full rounded-[2px] transition-all duration-300 
               ${esActivo ? 'bg-red-600 animate-pulse shadow-lg ring-1 ring-white' : 'bg-red-950'}`} 
@@ -54,7 +86,6 @@ export default function App() {
             onChange={(e) => { setBusqueda(e.target.value); setResultado(null); }}
           />
           
-          {/* Sugerencias mejoradas con toda la información */}
           {sugerencias.length > 0 && !resultado && (
             <div className="absolute w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden">
               {sugerencias.map(c => (
@@ -77,11 +108,11 @@ export default function App() {
         </div>
 
         <div className="flex gap-2 mb-6">
-          {renderMueble(1)}
-          {renderMueble(2)}
+          {renderMueble(1)} {/* Mueble Izquierda */}
+          {renderMueble(2)} {/* Mueble Derecha */}
         </div>
 
-        {resultado && (
+        {resultado && datosVisuales && (
           <div className="bg-slate-800 text-white p-5 rounded-2xl space-y-3 animate-in slide-in-from-bottom-4 duration-300 shadow-xl">
             <div className="flex justify-between items-start">
               <p className="font-bold text-base">{resultado.nombre}</p>
@@ -89,9 +120,17 @@ export default function App() {
             </div>
             
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <p className="text-slate-400">Mueble:</p><p className="font-semibold">{resultado.mueble === 1 ? 'IZQUIERDA' : 'DERECHA'}</p>
-              <p className="text-slate-400">Ubicación:</p><p className="font-semibold">Fila {resultado.fila} / Col {resultado.columna}</p>
-              <p className="text-slate-400">Fiscalizador:</p><p className="font-semibold text-blue-300">{resultado.fiscalizador || "Sin asignar"}</p>
+              <p className="text-slate-400">Mueble Visual:</p>
+              <p className="font-semibold">{datosVisuales.mueble === 1 ? 'IZQUIERDA' : 'DERECHA'}</p>
+              
+              <p className="text-slate-400">Ubicación Real:</p>
+              <p className="font-semibold">Fila {resultado.fila} / Col {resultado.columna}</p>
+              
+              <p className="text-slate-400">Ubicación Mueble:</p>
+              <p className="font-semibold text-yellow-400">Fila {datosVisuales.fila} / Col {datosVisuales.columna}</p>
+              
+              <p className="text-slate-400">Fiscalizador:</p>
+              <p className="font-semibold text-blue-300">{resultado.fiscalizador || "Sin asignar"}</p>
             </div>
           </div>
         )}
