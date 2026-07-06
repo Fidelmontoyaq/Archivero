@@ -17,8 +17,7 @@ export default function App() {
     return colegios.filter(c => 
       normalizar(c.nombre).includes(term) || 
       normalizar(c.codigo).includes(term) ||
-      normalizar(c.fiscalizador).includes(term) ||
-      normalizar(c.contrato).includes(term) // También permite buscar por número de contrato si lo deseas
+      normalizar(c.fiscalizador).includes(term)
     ).slice(0, 5);
   }, [busqueda]);
 
@@ -97,7 +96,7 @@ export default function App() {
         <div className="relative mb-6">
           <input
             className="w-full p-4 pr-12 bg-slate-50 rounded-2xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-400 text-sm shadow-sm"
-            placeholder="Colegio, Código, Contrato o Fiscalizador..."
+            placeholder="Colegio, Código o Fiscalizador..."
             value={busqueda}
             onChange={(e) => { setBusqueda(e.target.value); setResultado(null); }}
           />
@@ -114,7 +113,7 @@ export default function App() {
             </button>
           )}
           
-          {/* Sugerencias en la búsqueda con Número de Contrato */}
+          {/* Sugerencias en la búsqueda con Número de Contrato (Tomado de c.codigo) */}
           {sugerencias.length > 0 && !resultado && (
             <div className="absolute w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden">
               {sugerencias.map(c => (
@@ -129,7 +128,7 @@ export default function App() {
                   </div>
                   <div className="flex justify-between w-full text-slate-500 text-[11px] italic mt-0.5">
                     <span>Fiscalizador: {c.fiscalizador || "Sin asignar"}</span>
-                    <span className="text-slate-600 font-medium font-sans">Contrato: {c.contrato || "N/A"}</span>
+                    <span className="text-slate-600 font-medium font-sans">Contrato: {c.codigo}</span>
                   </div>
                 </button>
               ))}
@@ -151,7 +150,7 @@ export default function App() {
             
             <div className="grid grid-cols-2 gap-2 text-xs">
               <p className="text-slate-400">N° de Contrato:</p>
-              <p className="font-semibold text-green-400">{resultado.contrato || "Sin especificar"}</p>
+              <p className="font-semibold text-green-400">{resultado.codigo}</p>
 
               <p className="text-slate-400">Mueble Visual:</p>
               <p className="font-semibold">{datosVisuales.mueble === 1 ? 'IZQUIERDA' : 'DERECHA'}</p>
